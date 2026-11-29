@@ -11,7 +11,32 @@
 
 // export default App;
 
+
 import { useState } from "react";
+
+const books = [
+  {
+    id: 1,
+    title: "Atomic Habits",
+    author: "James Clear",
+    price: 850,
+    image: "https://covers.openlibrary.org/b/isbn/9780735211292-M.jpg"
+  },
+  {
+    id: 2,
+    title: "The Alchemist",
+    author: "Paulo Coelho",
+    price: 550,
+    image: "https://covers.openlibrary.org/b/isbn/9780061122415-M.jpg"
+  },
+  {
+    id: 3,
+    title: "Rich Dad Poor Dad",
+    author: "Robert Kiyosaki",
+    price: 700,
+    image: "https://covers.openlibrary.org/b/isbn/9781612680194-M.jpg"
+  }
+];
 
 function App() {
   const [cartCount, setCartCount] = useState(0);
@@ -30,69 +55,68 @@ function App() {
 
         <button>Login</button>
       </nav>
- <section className="hero">
 
-  <h1>Discover Your Next Favorite Book</h1>
+      <section className="hero">
+        <h1>Discover Your Next Favorite Book</h1>
 
-  <p>
-    Explore a world of stories, knowledge
-    and imagination.
-  </p>
+        <p>
+          Explore a world of stories, knowledge
+          and imagination.
+        </p>
 
-  <input
-    type="text"
-    placeholder="Search for books..."
-  />
+        <input
+          type="text"
+          placeholder="Search for books..."
+        />
 
-  <button>Search</button>
+        <button>Search</button>
+      </section>
 
- </section>
- <section className="books" id="books">
+      <section className="books" id="books">
+        <h2>Featured Books</h2>
 
-  <h2>Featured Books</h2>
+        <div className="book-container">
+          {books.map((book) => (
+            <div className="book-card" key={book.id}>
+              <img
+                src={book.image}
+                alt={book.title}
+                style={{
+                  width: "150px",
+                  height: "200px",
+                  objectFit: "cover",
+                  display: "block"
+                }}
+              />
 
-  <div className="book-container">
+              <h3>{book.title}</h3>
+              <p>{book.author}</p>
+              <h4>Rs. {book.price}</h4>
 
-    <div className="book-card">
-      <img src="https://covers.openlibrary.org/b/title/Atomic%20Habits-M.jpg" alt="Atomic Habits"/>
-      <h3>Atomic Habits</h3>
-      <p>James Clear</p>
-      <h4>Rs. 850</h4>
-      {/* <button>Add to Cart</button> */}
-      <button onClick={() => setCartCount(cartCount + 1)}>
-       Add to Cart
-      </button>
-    </div>
+              <button
+                onClick={() => setCartCount(cartCount + 1)}
+              >
+                Add to Cart
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
 
-    <div className="book-card">
-      <img src="https://covers.openlibrary.org/b/title/The%20Alchemist-M.jpg" alt="The Alchemist"/>
-      <h3>The Alchemist</h3>
-      <p>Paulo Coelho</p>
-      <h4>Rs. 550</h4>
-      {/* <button>Add to Cart</button> */}
-      <button onClick={() => setCartCount(cartCount + 1)}>
-        Add to Cart
-     </button>
-    </div>
+      <section className="about" id="about">
+        <h2>About BookNest</h2>
 
-  </div>
+        <p>
+          BookNest is your online destination for discovering
+          and exploring books. Find your next favorite read with us.
+        </p>
+      </section>
 
-</section>
-<section className="about" id="about">
-  <h2>About BookNest</h2>
-  <p>
-    BookNest is your online destination for discovering
-    and exploring books. Find your next favorite read with us.
-  </p>
-</section>
-<footer>
-  <h3>BookNest.</h3>
-  <p>Your next favorite book is waiting.</p>
-  <p>© 2026 BookNest. All rights reserved.</p>
-</footer>
-
-      <h1>Welcome to BookNest</h1>
-      <p>Your Online Bookstore</p>
+      <footer>
+        <h3>BookNest.</h3>
+        <p>Your next favorite book is waiting.</p>
+        <p>© 2026 BookNest. All rights reserved.</p>
+      </footer>
     </div>
   );
 }

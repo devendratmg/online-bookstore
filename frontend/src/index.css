@@ -127,22 +127,35 @@ body {
   background-color: #f8f7f2;
 }
 
+
 nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 20px 50px;
   background-color: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
+
 
 nav h2 {
   color: #28734f;
 }
 
+
 nav a {
   text-decoration: none;
   color: #333;
   margin: 0 15px;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+nav a:hover {
+  color: blue;
 }
 
 nav button {
@@ -152,7 +165,28 @@ nav button {
   padding: 10px 20px;
   border-radius: 5px;
   cursor: pointer;
+  transition: background-color 0.3s ease,
+              transform 0.3s ease;
 }
+
+nav button:hover {
+  background-color: #17432f;
+  transform: translateY(-2px);
+}
+
+
+nav div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+nav span {
+  color: #245b43;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
 .hero {
   text-align: center;
   padding: 100px 20px;

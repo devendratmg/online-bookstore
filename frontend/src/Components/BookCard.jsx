@@ -1,4 +1,4 @@
-function BookCard({ book, onAddToCart }) {
+function BookCard({ book, onAddToCart, onViewDetails }) {
   return (
     <div className="book-card">
       <img
@@ -10,9 +10,8 @@ function BookCard({ book, onAddToCart }) {
       <p>{book.author}</p>
       <h4>Rs. {book.price}</h4>
 
-      <button onClick={onAddToCart}>
-        Add to Cart
-      </button>
+      <button onClick={onAddToCart}> Add to Cart</button>
+      <button onClick={onViewDetails}>View Details</button>
     </div>
   );
 }

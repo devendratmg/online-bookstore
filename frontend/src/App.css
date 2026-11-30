@@ -182,3 +182,55 @@
     border-right-color: var(--border);
   }
 }
+.book-details {
+  padding: 50px 8%;
+}
+
+.book-details-content {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 50px;
+  margin-top: 30px;
+  width: 100%;
+}
+
+.book-details-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-details-info {
+  flex: 1;
+}
+
+.book-details img {
+  width: 280px;
+  height: 380px;
+  object-fit: contain;
+}
+
+.book-details h2 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.book-details p {
+  margin: 12px 0;
+  color: #555;
+}
+
+.book-details h3 {
+  color: #245b43;
+  font-size: 24px;
+}
+
+.book-details button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  background-color: #245b43;
+  color: white;
+  cursor: pointer;
+  margin-right: 10px;
+}

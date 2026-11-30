@@ -1,4 +1,4 @@
-function Hero() {
+function Hero({ searchTerm, onSearchChange }) {
   return (
     <section className="hero">
       <h1>Discover Your Next Favorite Book</h1>
@@ -9,9 +9,11 @@ function Hero() {
       </p>
 
       <input
-        type="text"
-        placeholder="Search for books..."
-      />
+       type="text"
+       placeholder="Search for books..."
+       value={searchTerm}
+       onChange={(e) => onSearchChange(e.target.value)}
+     />
 
       <button>Search</button>
     </section>

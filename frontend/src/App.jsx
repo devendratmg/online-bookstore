@@ -6,36 +6,86 @@ import Hero from "./Components/Hero";
 import About from "./Components/About";
 import Books from "./Components/Books";
 import BookDetails from "./Components/BookDetails";
+import Cart from "./Components/Cart";
 
 function App() {
-  const [cartCount, setCartCount] = useState(0);
-  const [searchTerm, setSearchTerm] = useState("");
+   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedBook, setSelectedBook] = useState(null);
+  const [cartItems, setCartItems] = useState([]);
+  const [showCart, setShowCart] = useState(false);
+
+  const addToCart = (book) => {
+  setCartItems((prevItems) => {
+    const existingItem = prevItems.find(
+      (item) => item.id === book.id
+    );
+
+    if (existingItem) {
+      return prevItems.map((item) =>
+        item.id === book.id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+       );
+     }
+
+     return [...prevItems, { ...book, quantity: 1 }];
+   });
+ };
+ const updateQuantity = (bookId, change) => {
+  setCartItems((prevItems) =>
+    prevItems.map((item) =>
+      item.id === bookId
+        ? {
+            ...item,
+            quantity: Math.max(1, item.quantity + change)
+          }
+        : item
+     )
+   );
+ };
+ const removeFromCart = (bookId) => {
+    setCartItems((prevItems) =>
+      prevItems.filter((item) => item.id !== bookId)
+    );
+  };
 
   return (
     <div>
-      <Navbar cartCount={cartCount} />
+      <Navbar
+         cartCount={cartItems.reduce(
+          (total, item) => total + item.quantity,
+         0
+       )}
+       onOpenCart={() => setShowCart(true)}
+/>
 
       <Hero
        searchTerm={searchTerm}
        onSearchChange={setSearchTerm}
       />
 
-      {selectedBook ? (
-       <BookDetails
-         book={selectedBook}
-         onBack={() => setSelectedBook(null)}
-         onAddToCart={() => setCartCount(cartCount + 1)}
-       />
-     ) : (
-        <Books
-           searchTerm={searchTerm}
-           selectedCategory={selectedCategory}
-           onCategoryChange={setSelectedCategory}
-           onAddToCart={() => setCartCount(cartCount + 1)}
-           onViewDetails={setSelectedBook}
-        />
+      {showCart ? (
+  <Cart
+   cartItems={cartItems}
+   onClose={() => setShowCart(false)}
+   onUpdateQuantity={updateQuantity}
+   onRemove={removeFromCart}
+  />
+) : selectedBook ? (
+  <BookDetails
+    book={selectedBook}
+    onBack={() => setSelectedBook(null)}
+    onAddToCart={() => addToCart(selectedBook)}
+  />
+) : (
+  <Books
+    searchTerm={searchTerm}
+    selectedCategory={selectedCategory}
+    onCategoryChange={setSelectedCategory}
+    onAddToCart={addToCart}
+    onViewDetails={setSelectedBook}
+  />
 )}
 
       <About />

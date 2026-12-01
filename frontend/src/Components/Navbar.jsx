@@ -1,5 +1,5 @@
 
-function Navbar({ cartCount }) {
+function Navbar({ cartCount, onOpenCart }) {
   return (
     <nav>
       <h2>BookNest.</h2>
@@ -8,7 +8,9 @@ function Navbar({ cartCount }) {
         <a href="#">Home</a>
         <a href="#books">Books</a>
         <a href="#about">About</a>
-        <span>Cart: {cartCount}</span>
+       <span onClick={onOpenCart} style={{ cursor: "pointer" }}>
+        Cart: {cartCount}
+       </span>
       </div>
 
       <button>Login</button>

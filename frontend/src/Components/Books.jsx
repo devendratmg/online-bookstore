@@ -45,12 +45,12 @@ function Books({
 
       <div className="book-container">
       {filteredBooks.map((book) => (
-          <BookCard
-            key={book.id}
-            book={book}
-            onAddToCart={onAddToCart}
-            onViewDetails={() => onViewDetails(book)}
-          />
+        <BookCard
+          key={book.id}
+          book={book}
+          onAddToCart={() => onAddToCart(book)}
+          onViewDetails={() => onViewDetails(book)}
+        />
         ))}
       </div>
     </section>

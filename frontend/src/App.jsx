@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import axios from "axios";
 import Navbar from "./Components/Navbar";
 import Footer from "./Components/Footer";
 import Hero from "./Components/Hero";
@@ -9,6 +10,22 @@ import BookDetails from "./Components/BookDetails";
 import Cart from "./Components/Cart";
 
 function App() {
+  const [books, setBooks] = useState([]);
+
+  useEffect(() => {
+  axios.get("http://localhost:5000/books")
+    .then((response) => {
+      setBooks(
+        response.data.map((book) => ({
+        ...book,
+       id: book._id
+      }))
+     );
+    })
+    .catch((error) => {
+      console.error("Error fetching books:", error);
+    });
+}, []);
    const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedBook, setSelectedBook] = useState(null);
@@ -80,6 +97,7 @@ function App() {
   />
 ) : (
   <Books
+    books={books}
     searchTerm={searchTerm}
     selectedCategory={selectedCategory}
     onCategoryChange={setSelectedCategory}

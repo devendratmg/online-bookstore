@@ -1,9 +1,9 @@
 
 
 import BookCard from "./BookCard";
-import books from "../Data/books";
 
 function Books({
+  books,
   searchTerm,
   selectedCategory,
   onCategoryChange,
@@ -45,13 +45,13 @@ function Books({
 
       <div className="book-container">
       {filteredBooks.map((book) => (
-        <BookCard
-          key={book.id}
-          book={book}
-          onAddToCart={() => onAddToCart(book)}
-          onViewDetails={() => onViewDetails(book)}
-        />
-        ))}
+      <BookCard
+        key={book._id}
+         book={book}
+         onAddToCart={() => onAddToCart(book)}
+         onViewDetails={() => onViewDetails(book)}
+     />
+   ))}
       </div>
     </section>
   );

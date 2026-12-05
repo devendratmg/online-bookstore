@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const mongoose = require("mongoose");
 const express = require("express");
+const cors = require("cors");
 const Book = require("./models/Book");
 const User = require("./models/User");
 const bcrypt = require("bcryptjs");
@@ -34,6 +35,10 @@ const verifyToken = (req, res, next) => {
 };
 
 const app = express();
+
+app.use(cors({
+  origin: "http://localhost:5173"
+}));
 
 app.use(express.json());
 

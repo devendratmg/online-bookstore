@@ -1,5 +1,5 @@
 
-function Navbar({ cartCount, onOpenCart }) {
+function Navbar({ cartCount, onOpenCart, onOpenAdmin }) {
   return (
     <nav>
       <h2>BookNest.</h2>
@@ -13,7 +13,10 @@ function Navbar({ cartCount, onOpenCart }) {
        </span>
       </div>
 
-      <button>Login</button>
+      <div>
+        <button onClick={onOpenAdmin}>Admin</button>
+        <button>Login</button>
+      </div>
     </nav>
   );
 }

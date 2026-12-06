@@ -283,3 +283,129 @@
   margin: 30px 0;
   text-align: center;
 }
+
+
+/* Admin Dashboard */
+
+.admin {
+  padding: 40px;
+  background-color: #f5f7f6;
+  min-height: 400px;
+}
+
+.admin h1 {
+  color: #245b43;
+  margin-bottom: 10px;
+}
+
+.admin > p {
+  color: #666;
+  margin-bottom: 30px;
+}
+
+.admin-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.admin-card {
+  background-color: white;
+  padding: 25px;
+  border-radius: 10px;
+  width: 220px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.admin-card h3 {
+  color: #245b43;
+  margin-bottom: 12px;
+}
+
+.admin-card p {
+  color: #555;
+}
+
+/* Admin Book List */
+
+.admin-book-list {
+  margin-top: 35px;
+}
+
+.admin-book-list h2 {
+  color: #245b43;
+  margin-bottom: 20px;
+}
+
+.admin-book-item {
+  background-color: white;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.admin-book-item h3 {
+  color: #245b43;
+  margin-bottom: 10px;
+}
+
+.admin-book-item p {
+  color: #555;
+  margin: 5px 0;
+}
+
+/* Admin Form */
+
+.admin-form {
+  background-color: white;
+  padding: 25px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.admin-form input,
+.admin-form textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.admin-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.admin-form button {
+  background-color: #245b43;
+  color: white;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-form button:hover {
+  background-color: #19432f;
+}
+
+/* Admin Delete Button */
+
+.admin-book-item button {
+  background-color: #c0392b;
+  color: white;
+  padding: 9px 18px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.admin-book-item button:hover {
+  background-color: #922b21;
+}

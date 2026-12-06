@@ -8,29 +8,35 @@ import About from "./Components/About";
 import Books from "./Components/Books";
 import BookDetails from "./Components/BookDetails";
 import Cart from "./Components/Cart";
+import Admin from "./Components/Admin";
 
 function App() {
   const [books, setBooks] = useState([]);
 
-  useEffect(() => {
+  const fetchBooks = () => {
   axios.get("http://localhost:5000/books")
     .then((response) => {
       setBooks(
         response.data.map((book) => ({
-        ...book,
-       id: book._id
-      }))
-     );
+          ...book,
+          id: book._id
+        }))
+      );
     })
     .catch((error) => {
       console.error("Error fetching books:", error);
     });
+};
+
+useEffect(() => {
+  fetchBooks();
 }, []);
    const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedBook, setSelectedBook] = useState(null);
   const [cartItems, setCartItems] = useState([]);
   const [showCart, setShowCart] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(false);
 
   const addToCart = (book) => {
   setCartItems((prevItems) => {
@@ -75,6 +81,11 @@ function App() {
          0
        )}
        onOpenCart={() => setShowCart(true)}
+       onOpenAdmin={() => {
+         setShowAdmin(true);
+         setShowCart(false);
+         setSelectedBook(null);
+       }}
 />
 
       <Hero
@@ -82,12 +93,17 @@ function App() {
        onSearchChange={setSearchTerm}
       />
 
-      {showCart ? (
+      {showAdmin ? (
+   <Admin
+    books={books}
+    onBookAdded={fetchBooks}
+   />
+) : showCart ? (
   <Cart
-   cartItems={cartItems}
-   onClose={() => setShowCart(false)}
-   onUpdateQuantity={updateQuantity}
-   onRemove={removeFromCart}
+    cartItems={cartItems}
+    onClose={() => setShowCart(false)}
+    onUpdateQuantity={updateQuantity}
+    onRemove={removeFromCart}
   />
 ) : selectedBook ? (
   <BookDetails

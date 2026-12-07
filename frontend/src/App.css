@@ -409,3 +409,97 @@
 .admin-book-item button:hover {
   background-color: #922b21;
 }
+
+
+/* Checkout Section */
+.checkout {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.checkout h2 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #222;
+}
+
+.checkout > p {
+  text-align: center;
+  color: #666;
+  margin-bottom: 25px;
+}
+
+/* Order Summary */
+.order-summary {
+  background: #f5f5f5;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+}
+
+.order-summary h3 {
+  margin-bottom: 15px;
+}
+
+.order-summary p {
+  margin-bottom: 10px;
+  color: #444;
+}
+
+.order-summary h3:last-child {
+  border-top: 1px solid #ddd;
+  padding-top: 15px;
+  text-align: right;
+  color: #222;
+}
+
+/* Checkout Form */
+.checkout form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.checkout input,
+.checkout textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.checkout textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.checkout input:focus,
+.checkout textarea:focus {
+  outline: none;
+  border-color: #333;
+}
+
+.checkout form button {
+  padding: 13px;
+  background: #222;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.checkout form button:hover {
+  background: #444;
+}
+
+.checkout form button:disabled {
+  background: #888;
+  cursor: not-allowed;
+}

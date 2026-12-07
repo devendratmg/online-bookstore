@@ -1,5 +1,5 @@
 
-function Cart({ cartItems, onClose, onUpdateQuantity, onRemove }) {
+function Cart({ cartItems, onClose, onUpdateQuantity, onRemove, onCheckout }) {
     const totalPrice = cartItems.reduce(
    (total, item) => total + item.price * item.quantity,
    0
@@ -47,9 +47,9 @@ function Cart({ cartItems, onClose, onUpdateQuantity, onRemove }) {
        {cartItems.length > 0 && (
         <div className="cart-total">
           <h3>Total: Rs. {totalPrice}</h3>
-          <button onClick={() => alert("Checkout feature coming soon!")}>
-           Proceed to Checkout
-         </button>
+          <button onClick={onCheckout}>
+              Proceed to Checkout
+          </button>
        </div>
       )}
     </section>

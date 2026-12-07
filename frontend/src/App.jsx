@@ -9,6 +9,7 @@ import Books from "./Components/Books";
 import BookDetails from "./Components/BookDetails";
 import Cart from "./Components/Cart";
 import Admin from "./Components/Admin";
+import Checkout from "./Components/Checkout";
 
 function App() {
   const [books, setBooks] = useState([]);
@@ -37,6 +38,7 @@ useEffect(() => {
   const [cartItems, setCartItems] = useState([]);
   const [showCart, setShowCart] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(false);
 
   const addToCart = (book) => {
   setCartItems((prevItems) => {
@@ -93,17 +95,26 @@ useEffect(() => {
        onSearchChange={setSearchTerm}
       />
 
-      {showAdmin ? (
-   <Admin
+{showAdmin ? (
+  <Admin
     books={books}
     onBookAdded={fetchBooks}
-   />
+  />
+) : showCheckout ? (
+ <Checkout
+  cartItems={cartItems}
+  onOrderPlaced={() => {
+    setCartItems([]);
+    setShowCheckout(false);
+  }}
+/>
 ) : showCart ? (
   <Cart
     cartItems={cartItems}
     onClose={() => setShowCart(false)}
     onUpdateQuantity={updateQuantity}
     onRemove={removeFromCart}
+    onCheckout={() => setShowCheckout(true)}
   />
 ) : selectedBook ? (
   <BookDetails

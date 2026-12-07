@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const Book = require("./models/Book");
 const User = require("./models/User");
+const Order = require("./models/Order");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
@@ -64,6 +65,79 @@ app.get("/books", async (req, res) => {
   } catch (error) {
     res.status(500).json({
       message: "Error fetching books",
+      error: error.message
+    });
+  }
+});
+app.post("/orders", async (req, res) => {
+  try {
+    const { customer, items } = req.body;
+
+    if (
+      !customer?.name ||
+      !customer?.email ||
+      !customer?.phone ||
+      !customer?.address
+    ) {
+      return res.status(400).json({
+        message: "All customer details are required."
+      });
+    }
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        message: "Your order must contain at least one book."
+      });
+    }
+
+    let totalPrice = 0;
+    const verifiedItems = [];
+
+    for (const item of items) {
+      if (
+        !mongoose.Types.ObjectId.isValid(item.bookId) ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1
+      ) {
+        return res.status(400).json({
+          message: "Invalid book ID or quantity."
+        });
+      }
+
+      const book = await Book.findById(item.bookId);
+
+      if (!book) {
+        return res.status(404).json({
+          message: "A book in your order was not found."
+        });
+      }
+
+      verifiedItems.push({
+        bookId: book._id,
+        title: book.title,
+        price: book.price,
+        quantity: item.quantity
+      });
+
+      totalPrice += book.price * item.quantity;
+    }
+
+    const newOrder = new Order({
+      customer,
+      items: verifiedItems,
+      totalPrice
+    });
+
+    const savedOrder = await newOrder.save();
+
+    res.status(201).json({
+      message: "Order placed successfully!",
+      order: savedOrder
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error placing order",
       error: error.message
     });
   }

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-function Admin({ books, onBookAdded }) {
+function Admin({ books, onBookAdded, authToken }) {
   const [formData, setFormData] = useState({
     title: "",
     author: "",
@@ -13,6 +13,13 @@ function Admin({ books, onBookAdded }) {
   });
 
   const [editingBookId, setEditingBookId] = useState(null);
+
+  // Authentication header for protected backend routes
+  const authHeaders = {
+    headers: {
+      Authorization: authToken
+    }
+  };
 
   const resetForm = () => {
     setFormData({
@@ -27,14 +34,19 @@ function Admin({ books, onBookAdded }) {
     setEditingBookId(null);
   };
 
+  // Add a new book
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      await axios.post("http://localhost:5000/books", {
-        ...formData,
-        price: Number(formData.price)
-      });
+      await axios.post(
+        "http://localhost:5000/books",
+        {
+          ...formData,
+          price: Number(formData.price)
+        },
+        authHeaders
+      );
 
       resetForm();
       await onBookAdded();
@@ -42,10 +54,14 @@ function Admin({ books, onBookAdded }) {
       alert("Book added successfully!");
     } catch (error) {
       console.error("Error adding book:", error);
-      alert("Failed to add book. Please try again.");
+      alert(
+        error.response?.data?.message ||
+        "Failed to add book."
+      );
     }
   };
 
+  // Delete a book
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this book?"
@@ -54,17 +70,24 @@ function Admin({ books, onBookAdded }) {
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(`http://localhost:5000/books/${id}`);
+      await axios.delete(
+        `http://localhost:5000/books/${id}`,
+        authHeaders
+      );
 
       await onBookAdded();
 
       alert("Book deleted successfully!");
     } catch (error) {
       console.error("Error deleting book:", error);
-      alert("Failed to delete book.");
+      alert(
+        error.response?.data?.message ||
+        "Failed to delete book."
+      );
     }
   };
 
+  // Load book details into the form
   const handleEdit = (book) => {
     setEditingBookId(book._id);
 
@@ -78,6 +101,7 @@ function Admin({ books, onBookAdded }) {
     });
   };
 
+  // Update an existing book
   const handleUpdate = async (e) => {
     e.preventDefault();
 
@@ -87,7 +111,8 @@ function Admin({ books, onBookAdded }) {
         {
           ...formData,
           price: Number(formData.price)
-        }
+        },
+        authHeaders
       );
 
       resetForm();
@@ -96,7 +121,10 @@ function Admin({ books, onBookAdded }) {
       alert("Book updated successfully!");
     } catch (error) {
       console.error("Error updating book:", error);
-      alert("Failed to update book.");
+      alert(
+        error.response?.data?.message ||
+        "Failed to update book."
+      );
     }
   };
 
@@ -118,7 +146,9 @@ function Admin({ books, onBookAdded }) {
       </div>
 
       <div className="admin-book-list">
-        <h2>{editingBookId ? "Edit Book" : "Add New Book"}</h2>
+        <h2>
+          {editingBookId ? "Edit Book" : "Add New Book"}
+        </h2>
 
         <form
           className="admin-form"

@@ -35,6 +35,25 @@ const verifyToken = (req, res, next) => {
   }
 };
 
+const verifyAdmin = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.userId);
+
+    if (!user || user.role !== "admin") {
+      return res.status(403).json({
+        message: "Access denied. Admins only."
+      });
+    }
+
+    next();
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error checking admin permissions"
+    });
+  }
+};
+
 const app = express();
 
 app.use(cors({
@@ -57,7 +76,6 @@ app.get("/", (req, res) => {
   res.send("Welcome to BookNest Backend!");
 });
 
-
 app.get("/books", async (req, res) => {
   try {
     const books = await Book.find();
@@ -69,7 +87,9 @@ app.get("/books", async (req, res) => {
     });
   }
 });
-app.post("/orders", async (req, res) => {
+
+// Place Order
+app.post("/orders", verifyToken, async (req, res) => {
   try {
     const { customer, items } = req.body;
 
@@ -123,6 +143,7 @@ app.post("/orders", async (req, res) => {
     }
 
     const newOrder = new Order({
+      userId: req.userId,
       customer,
       items: verifiedItems,
       totalPrice
@@ -143,10 +164,30 @@ app.post("/orders", async (req, res) => {
   }
 });
 
-app.post("/books", async (req, res) => {
+app.get("/my-orders", verifyToken, async (req, res) => {
+  try {
+    const orders = await Order.find({
+      userId: req.userId
+    }).sort({ createdAt: -1 });
+
+    res.json({
+      message: "Your orders fetched successfully!",
+      orders: orders
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching your orders",
+      error: error.message
+    });
+  }
+});
+
+
+// Add Book (Admin Only)
+app.post("/books", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const newBook = new Book(req.body);
-
     const savedBook = await newBook.save();
 
     res.status(201).json(savedBook);
@@ -158,7 +199,7 @@ app.post("/books", async (req, res) => {
   }
 });
 
-
+// Register
 app.post("/register", async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -193,11 +234,66 @@ app.post("/register", async (req, res) => {
   }
 });
 
-app.delete("/books/:id", async (req, res) => {
+// Get All Orders (Admin Only)
+app.get("/admin/orders", verifyToken, verifyAdmin, async (req, res) => {
   try {
-    const deletedBook = await Book.findByIdAndDelete(
-      req.params.id
+    const orders = await Order.find().sort({ createdAt: -1 });
+
+    res.json({
+      message: "Orders fetched successfully!",
+      orders: orders
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching orders",
+      error: error.message
+    });
+  }
+});
+
+// Update Order Status (Admin Only)
+app.put("/admin/orders/:id/status", verifyToken, verifyAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const allowedStatuses = ["Pending", "Shipped", "Delivered"];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid order status."
+      });
+    }
+
+    const updatedOrder = await Order.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true }
     );
+
+    if (!updatedOrder) {
+      return res.status(404).json({
+        message: "Order not found."
+      });
+    }
+
+    res.json({
+      message: "Order status updated successfully!",
+      order: updatedOrder
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error updating order status",
+      error: error.message
+    });
+  }
+});
+
+// Delete Book (Admin Only)
+app.delete("/books/:id", verifyToken, verifyAdmin, async (req, res) => {
+  try {
+    const deletedBook = await Book.findByIdAndDelete(req.params.id);
 
     if (!deletedBook) {
       return res.status(404).json({
@@ -217,8 +313,8 @@ app.delete("/books/:id", async (req, res) => {
   }
 });
 
-
-app.put("/books/:id", async (req, res) => {
+// Update Book (Admin Only)
+app.put("/books/:id", verifyToken, verifyAdmin, async (req, res) => {
   try {
     const updatedBook = await Book.findByIdAndUpdate(
       req.params.id,
@@ -244,6 +340,7 @@ app.put("/books/:id", async (req, res) => {
   }
 });
 
+// Login
 app.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -268,14 +365,20 @@ app.post("/login", async (req, res) => {
     }
 
     const token = jwt.sign(
-     { userId: user._id },
-     process.env.JWT_SECRET,
-     { expiresIn: "1d" }
+      { userId: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
     );
 
     res.json({
        message: "Login successful!",
-       token: token
+       token: token,
+       user: {
+         id: user._id,
+         name: user.name,
+         email: user.email,
+         role: user.role
+       }
     });
 
   } catch (error) {
@@ -286,6 +389,7 @@ app.post("/login", async (req, res) => {
   }
 });
 
+// User Profile
 app.get("/profile", verifyToken, async (req, res) => {
   try {
     const user = await User.findById(req.userId).select("-password");

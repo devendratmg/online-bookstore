@@ -1,5 +1,14 @@
 
-function Navbar({ cartCount, onOpenCart, onOpenAdmin }) {
+function Navbar({
+  cartCount,
+  onOpenCart,
+  onOpenAdmin,
+  onOpenAdminOrders,
+  onOpenOrderHistory,
+  onOpenLogin,
+  currentUser,
+  onLogout
+}) {
   return (
     <nav>
       <h2>BookNest.</h2>
@@ -8,14 +17,34 @@ function Navbar({ cartCount, onOpenCart, onOpenAdmin }) {
         <a href="#">Home</a>
         <a href="#books">Books</a>
         <a href="#about">About</a>
-       <span onClick={onOpenCart} style={{ cursor: "pointer" }}>
-        Cart: {cartCount}
-       </span>
+
+        <span onClick={onOpenCart} style={{ cursor: "pointer" }}>
+          Cart: {cartCount}
+        </span>
       </div>
 
       <div>
-        <button onClick={onOpenAdmin}>Admin</button>
-        <button>Login</button>
+        {currentUser?.role === "admin" && (
+          <>
+            <button onClick={onOpenAdmin}>Admin</button>
+            <button onClick={onOpenAdminOrders}>Orders</button>
+          </>
+        )}
+
+        {currentUser?.role === "customer" && (
+          <button onClick={onOpenOrderHistory}>
+            My Orders
+          </button>
+        )}
+
+        {currentUser ? (
+          <>
+            <span>Welcome, {currentUser.name}</span>
+            <button onClick={onLogout}>Logout</button>
+          </>
+        ) : (
+          <button onClick={onOpenLogin}>Login</button>
+        )}
       </div>
     </nav>
   );

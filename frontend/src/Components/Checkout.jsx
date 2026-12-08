@@ -2,7 +2,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-function Checkout({ cartItems, onOrderPlaced }) {
+function Checkout({ cartItems, onOrderPlaced, authToken }) {
   const totalPrice = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
@@ -43,8 +43,13 @@ function Checkout({ cartItems, onOrderPlaced }) {
 
       const response = await axios.post(
         "http://localhost:5000/orders",
-        orderData
-      );
+       orderData,
+      {
+          headers: {
+       Authorization: authToken
+     }
+   }
+ );
 
       alert("Order placed successfully!");
 

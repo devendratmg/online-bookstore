@@ -204,20 +204,71 @@ nav span {
   margin-bottom: 25px;
 }
 
-.hero input {
-  padding: 14px;
-  width: 280px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+.hero-search {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 650px;
+  margin: 30px auto;
 }
 
-.hero button {
+.hero-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 17px;
+}
+
+.hero-search button {
+  padding: 18px 30px;
+  background-color: #245b43;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .hero-search {
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .hero-search input,
+  .hero-search button {
+    width: 100%;
+    padding: 17px;
+    font-size: 17px;
+  }
+}
+
+.hero-search button {
   padding: 14px 22px;
   background-color: #245b43;
   color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .hero-search {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-search input,
+  .hero-search button {
+    width: 100%;
+  }
 }
 .books {
   padding: 50px;
@@ -356,5 +407,39 @@ footer p {
   background:blue;
 }
 
+
+/* Mobile Navbar */
+@media (max-width: 600px) {
+  nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 10px;
+  }
+
+  nav h2 {
+    margin: 0;
+    font-size: 24px;
+  }
+
+  nav > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  nav a {
+    font-size: 14px;
+  }
+
+  nav button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
 
 

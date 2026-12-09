@@ -58,8 +58,13 @@ function Checkout({ cartItems, onOrderPlaced, authToken }) {
       console.log("Saved Order:", response.data.order);
 
     } catch (error) {
-      console.error("Error placing order:", error);
-      alert("Failed to place order. Please try again.");
+     console.error("Error placing order:", error.response?.data || error);
+
+    alert(
+       error.response?.data?.message ||
+       error.message ||
+       "Failed to place order."
+    );
 
     } finally {
       setIsSubmitting(false);

@@ -503,3 +503,157 @@
   background: #888;
   cursor: not-allowed;
 }
+
+
+/* Mobile Book Details */
+@media (max-width: 600px) {
+  .book-details {
+    padding: 25px 15px;
+  }
+
+  .book-details-content {
+    flex-direction: column !important;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .book-details img {
+    width: 100%;
+    max-width: 220px;
+    height: 280px;
+  }
+
+  .book-details-info {
+    width: 100%;
+    text-align: center;
+  }
+
+  .book-details h2 {
+    font-size: 24px;
+  }
+
+  .book-details p {
+    overflow-wrap: anywhere;
+  }
+
+  .book-details button {
+    margin: 8px 0;
+  }
+}
+
+/* Register Page */
+
+.register {
+  max-width: 450px;
+  margin: 40px auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.register h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #245b43;
+}
+
+.register form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.register input {
+  width: 100%;
+  padding: 13px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.register button {
+  padding: 13px;
+  background: #245b43;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.register > p {
+  text-align: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .register {
+    margin: 25px 15px;
+    padding: 22px 18px;
+  }
+
+  .register h2 {
+    font-size: 22px;
+  }
+}
+
+/* Login Page */
+
+.login {
+  max-width: 450px;
+  margin: 40px auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.login h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #245b43;
+}
+
+.login form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login input {
+  width: 100%;
+  padding: 13px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.login button {
+  padding: 13px;
+  background: #245b43;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.login > p {
+  text-align: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .login {
+    margin: 25px 15px;
+    padding: 22px 18px;
+  }
+
+  .login h2 {
+    font-size: 22px;
+  }
+}
+

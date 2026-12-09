@@ -2,7 +2,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-function Login({ onLogin, onShowRegister }) {
+function Login({ onLogin, onShowRegister, message }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -30,6 +30,21 @@ function Login({ onLogin, onShowRegister }) {
     <section className="login">
       <h2>Login to BookNest</h2>
 
+      {message && (
+        <p
+          style={{
+            color: "#b45309",
+            backgroundColor: "#fff7ed",
+            padding: "12px",
+            borderRadius: "6px",
+            textAlign: "center",
+            marginBottom: "20px"
+          }}
+        >
+          {message}
+        </p>
+      )}
+
       <form onSubmit={handleSubmit}>
         <input
           type="email"
@@ -50,7 +65,11 @@ function Login({ onLogin, onShowRegister }) {
         <button type="submit">Login</button>
       </form>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && (
+        <p style={{ color: "red" }}>
+          {error}
+        </p>
+      )}
 
       <p>
         Don't have an account?{" "}

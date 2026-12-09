@@ -1,6 +1,9 @@
 
 function Navbar({
   cartCount,
+  onGoHome,
+  onGoBooks,
+  onGoAbout,
   onOpenCart,
   onOpenAdmin,
   onOpenAdminOrders,
@@ -14,9 +17,17 @@ function Navbar({
       <h2>BookNest.</h2>
 
       <div>
-        <a href="#">Home</a>
-        <a href="#books">Books</a>
-        <a href="#about">About</a>
+        <a href="#" onClick={onGoHome}>
+          Home
+        </a>
+
+        <a href="#books" onClick={onGoBooks}>
+          Books
+        </a>
+
+        <a href="#about" onClick={onGoAbout}>
+          About
+        </a>
 
         <span onClick={onOpenCart} style={{ cursor: "pointer" }}>
           Cart: {cartCount}

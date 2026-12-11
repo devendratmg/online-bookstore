@@ -17,47 +17,81 @@ import Login from "./Components/Login";
 import Register from "./Components/Register";
 
 function App() {
-  const [books, setBooks] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedBook, setSelectedBook] = useState(null);
-  const [cartItems, setCartItems] = useState([]);
+  const savedPage = localStorage.getItem("currentPage");
+  const savedToken = localStorage.getItem("authToken") || "";
 
-  const [currentUser, setCurrentUser] = useState(() => {
-    const savedUser = localStorage.getItem("currentUser");
-
+  const getSavedUser = () => {
     try {
+      const savedUser = localStorage.getItem("currentUser");
       return savedUser ? JSON.parse(savedUser) : null;
     } catch {
       return null;
     }
+  };
+
+  const savedUser = getSavedUser();
+
+  const [books, setBooks] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedBook, setSelectedBook] = useState(null);
+
+  // Restore cart after refresh
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const savedCart = localStorage.getItem("cartItems");
+      return savedCart ? JSON.parse(savedCart) : [];
+    } catch {
+      return [];
+    }
   });
 
-  const [authToken, setAuthToken] = useState(
-    () => localStorage.getItem("authToken") || ""
+  // Save cart whenever it changes
+  useEffect(() => {
+    localStorage.setItem("cartItems", JSON.stringify(cartItems));
+  }, [cartItems]);
+
+  // Restore logged-in user
+  const [currentUser, setCurrentUser] = useState(savedUser);
+  const [authToken, setAuthToken] = useState(savedToken);
+
+  // Restore the previously opened page
+  const [showCart, setShowCart] = useState(
+    savedPage === "cart"
   );
 
-  const [showCart, setShowCart] = useState(false);
+  const [showCheckout, setShowCheckout] = useState(
+    savedPage === "checkout" && !!savedToken
+  );
 
   const [showAdmin, setShowAdmin] = useState(
-    () =>
-      localStorage.getItem("currentPage") === "admin" &&
-      JSON.parse(localStorage.getItem("currentUser") || "null")?.role === "admin"
+    savedPage === "admin" && savedUser?.role === "admin"
   );
 
   const [showAdminOrders, setShowAdminOrders] = useState(
-    () =>
-      localStorage.getItem("currentPage") === "adminOrders" &&
-      JSON.parse(localStorage.getItem("currentUser") || "null")?.role === "admin"
+    savedPage === "adminOrders" && savedUser?.role === "admin"
   );
 
-  const [showOrderHistory, setShowOrderHistory] = useState(false);
-  const [showCheckout, setShowCheckout] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
-  const [showRegister, setShowRegister] = useState(false);
+  const [showOrderHistory, setShowOrderHistory] = useState(
+    savedPage === "orderHistory" && !!savedToken
+  );
 
-  const [returnToCheckout, setReturnToCheckout] = useState(false);
+  const [showLogin, setShowLogin] = useState(
+    savedPage === "login" ||
+      ((savedPage === "checkout" || savedPage === "orderHistory") &&
+        !savedToken)
+  );
 
+  const [showRegister, setShowRegister] = useState(
+    savedPage === "register"
+  );
+
+  // Remember if login should return the user to checkout
+  const [returnToCheckout, setReturnToCheckout] = useState(
+    () => localStorage.getItem("returnToCheckout") === "true"
+  );
+
+  // Fetch books
   const fetchBooks = () => {
     axios
       .get("http://localhost:5000/books")
@@ -85,15 +119,32 @@ function App() {
 
     setAuthToken(data.token);
     setCurrentUser(data.user);
+
     setShowLogin(false);
     setShowRegister(false);
 
-    if (returnToCheckout) {
+    const savedDestination = localStorage.getItem("currentPage");
+    const shouldReturnToCheckout =
+      returnToCheckout ||
+      localStorage.getItem("returnToCheckout") === "true";
+
+    localStorage.removeItem("returnToCheckout");
+
+    setReturnToCheckout(false);
+
+    if (shouldReturnToCheckout) {
+      localStorage.setItem("currentPage", "checkout");
       setShowCheckout(true);
-      setReturnToCheckout(false);
+      setShowOrderHistory(false);
+    } else if (savedDestination === "orderHistory") {
+      setShowOrderHistory(true);
+      setShowCheckout(false);
+    } else {
+      localStorage.removeItem("currentPage");
     }
   };
 
+  // Add book to cart
   const addToCart = (book) => {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find(
@@ -112,6 +163,7 @@ function App() {
     });
   };
 
+  // Update book quantity
   const updateQuantity = (bookId, change) => {
     setCartItems((prevItems) =>
       prevItems.map((item) =>
@@ -125,15 +177,17 @@ function App() {
     );
   };
 
+  // Remove book from cart
   const removeFromCart = (bookId) => {
     setCartItems((prevItems) =>
       prevItems.filter((item) => item.id !== bookId)
     );
   };
 
-  // Return to the main bookstore content
+  // Return to main bookstore content
   const goToMainContent = () => {
     localStorage.removeItem("currentPage");
+    localStorage.removeItem("returnToCheckout");
 
     setShowCart(false);
     setShowCheckout(false);
@@ -146,7 +200,7 @@ function App() {
     setReturnToCheckout(false);
   };
 
-  // Scroll to About without changing the current page
+  // Scroll to About
   const goToAbout = () => {
     document.getElementById("about")?.scrollIntoView({
       behavior: "smooth"
@@ -165,8 +219,9 @@ function App() {
         onGoBooks={goToMainContent}
         onGoAbout={goToAbout}
 
+        // Open Cart
         onOpenCart={() => {
-          localStorage.removeItem("currentPage");
+          localStorage.setItem("currentPage", "cart");
 
           setShowCart(true);
           setShowCheckout(false);
@@ -177,6 +232,7 @@ function App() {
           setShowRegister(false);
         }}
 
+        // Open Admin
         onOpenAdmin={() => {
           localStorage.setItem("currentPage", "admin");
 
@@ -187,9 +243,9 @@ function App() {
           setShowOrderHistory(false);
           setShowLogin(false);
           setShowRegister(false);
-          setSelectedBook(null);
         }}
 
+        // Open Admin Orders
         onOpenAdminOrders={() => {
           localStorage.setItem("currentPage", "adminOrders");
 
@@ -200,11 +256,11 @@ function App() {
           setShowOrderHistory(false);
           setShowLogin(false);
           setShowRegister(false);
-          setSelectedBook(null);
         }}
 
+        // Open My Orders
         onOpenOrderHistory={() => {
-          localStorage.removeItem("currentPage");
+          localStorage.setItem("currentPage", "orderHistory");
 
           setShowOrderHistory(true);
           setShowAdminOrders(false);
@@ -213,11 +269,12 @@ function App() {
           setShowCheckout(false);
           setShowLogin(false);
           setShowRegister(false);
-          setSelectedBook(null);
         }}
 
+        // Open Login
         onOpenLogin={() => {
-          localStorage.removeItem("currentPage");
+          localStorage.setItem("currentPage", "login");
+          localStorage.removeItem("returnToCheckout");
 
           setShowLogin(true);
           setShowRegister(false);
@@ -232,12 +289,12 @@ function App() {
 
         currentUser={currentUser}
 
+        // Logout
         onLogout={() => {
           const wasCheckingOut = showCheckout;
 
           localStorage.removeItem("authToken");
           localStorage.removeItem("currentUser");
-          localStorage.removeItem("currentPage");
 
           setCurrentUser(null);
           setAuthToken("");
@@ -251,9 +308,15 @@ function App() {
           setSelectedBook(null);
 
           if (wasCheckingOut) {
+            localStorage.setItem("currentPage", "login");
+            localStorage.setItem("returnToCheckout", "true");
+
             setReturnToCheckout(true);
             setShowLogin(true);
           } else {
+            localStorage.removeItem("currentPage");
+            localStorage.removeItem("returnToCheckout");
+
             setReturnToCheckout(false);
             setShowLogin(false);
           }
@@ -279,6 +342,8 @@ function App() {
         <Login
           onLogin={handleLogin}
           onShowRegister={() => {
+            localStorage.setItem("currentPage", "register");
+
             setShowLogin(false);
             setShowRegister(true);
           }}
@@ -291,6 +356,8 @@ function App() {
       ) : showRegister ? (
         <Register
           onShowLogin={() => {
+            localStorage.setItem("currentPage", "login");
+
             setShowRegister(false);
             setShowLogin(true);
           }}
@@ -301,21 +368,35 @@ function App() {
           authToken={authToken}
           onOrderPlaced={() => {
             setCartItems([]);
+
+            localStorage.removeItem("currentPage");
+            localStorage.removeItem("returnToCheckout");
+
             setShowCheckout(false);
+            setReturnToCheckout(false);
           }}
         />
       ) : showCart ? (
         <Cart
           cartItems={cartItems}
-          onClose={() => setShowCart(false)}
+          onClose={() => {
+            localStorage.removeItem("currentPage");
+            setShowCart(false);
+          }}
           onUpdateQuantity={updateQuantity}
           onRemove={removeFromCart}
           onCheckout={() => {
             if (!authToken) {
+              localStorage.setItem("currentPage", "login");
+              localStorage.setItem("returnToCheckout", "true");
+
               setReturnToCheckout(true);
               setShowCart(false);
               setShowLogin(true);
             } else {
+              localStorage.setItem("currentPage", "checkout");
+
+              setShowCart(false);
               setShowCheckout(true);
             }
           }}

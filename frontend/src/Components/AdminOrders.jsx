@@ -39,6 +39,7 @@ function AdminOrders({ authToken }) {
     fetchOrders();
   }, [authToken]);
 
+  // Update Order Status
   const handleStatusUpdate = async (orderId) => {
     const newStatus = statusChanges[orderId];
 
@@ -61,12 +62,51 @@ function AdminOrders({ authToken }) {
       alert("Order status updated successfully!");
 
       await fetchOrders();
+
     } catch (error) {
       console.error("Error updating order:", error);
 
       alert(
         error.response?.data?.message ||
         "Failed to update order status."
+      );
+    }
+  };
+
+  // Delete Order
+  const handleDeleteOrder = async (orderId) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to permanently delete this order?"
+    );
+
+    if (!confirmDelete) {
+      return;
+    }
+
+    try {
+      await axios.delete(
+        `http://localhost:5000/admin/orders/${orderId}`,
+        {
+          headers: {
+            Authorization: authToken
+          }
+        }
+      );
+
+      alert("Order deleted successfully!");
+
+      setOrders((previousOrders) =>
+        previousOrders.filter(
+          (order) => order._id !== orderId
+        )
+      );
+
+    } catch (error) {
+      console.error("Error deleting order:", error);
+
+      alert(
+        error.response?.data?.message ||
+        "Failed to delete order."
       );
     }
   };
@@ -132,6 +172,18 @@ function AdminOrders({ authToken }) {
             >
               Update Status
             </button>
+
+            <button
+              onClick={() => handleDeleteOrder(order._id)}
+              style={{
+                backgroundColor: "#dc2626",
+                color: "white",
+                marginLeft: "10px"
+              }}
+            >
+              Delete Order
+            </button>
+
           </div>
         ))
       )}
@@ -140,3 +192,4 @@ function AdminOrders({ authToken }) {
 }
 
 export default AdminOrders;
+

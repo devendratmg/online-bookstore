@@ -25,7 +25,6 @@ const verifyToken = (req, res, next) => {
     );
 
     req.userId = decoded.userId;
-
     next();
 
   } catch (error) {
@@ -80,6 +79,7 @@ app.get("/books", async (req, res) => {
   try {
     const books = await Book.find();
     res.json(books);
+
   } catch (error) {
     res.status(500).json({
       message: "Error fetching books",
@@ -164,6 +164,7 @@ app.post("/orders", verifyToken, async (req, res) => {
   }
 });
 
+// Customer Order History
 app.get("/my-orders", verifyToken, async (req, res) => {
   try {
     const orders = await Order.find({
@@ -183,7 +184,6 @@ app.get("/my-orders", verifyToken, async (req, res) => {
   }
 });
 
-
 // Add Book (Admin Only)
 app.post("/books", verifyToken, verifyAdmin, async (req, res) => {
   try {
@@ -191,6 +191,7 @@ app.post("/books", verifyToken, verifyAdmin, async (req, res) => {
     const savedBook = await newBook.save();
 
     res.status(201).json(savedBook);
+
   } catch (error) {
     res.status(500).json({
       message: "Error adding book",
@@ -265,6 +266,12 @@ app.put("/admin/orders/:id/status", verifyToken, verifyAdmin, async (req, res) =
       });
     }
 
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid order ID."
+      });
+    }
+
     const updatedOrder = await Order.findByIdAndUpdate(
       req.params.id,
       { status },
@@ -290,6 +297,38 @@ app.put("/admin/orders/:id/status", verifyToken, verifyAdmin, async (req, res) =
   }
 });
 
+// Delete Order (Admin Only)
+app.delete("/admin/orders/:id", verifyToken, verifyAdmin, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid order ID."
+      });
+    }
+
+    const deletedOrder = await Order.findByIdAndDelete(
+      req.params.id
+    );
+
+    if (!deletedOrder) {
+      return res.status(404).json({
+        message: "Order not found."
+      });
+    }
+
+    res.json({
+      message: "Order deleted successfully!",
+      deletedOrder: deletedOrder
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Error deleting order",
+      error: error.message
+    });
+  }
+});
+
 // Delete Book (Admin Only)
 app.delete("/books/:id", verifyToken, verifyAdmin, async (req, res) => {
   try {
@@ -305,6 +344,7 @@ app.delete("/books/:id", verifyToken, verifyAdmin, async (req, res) => {
       message: "Book deleted successfully!",
       deletedBook: deletedBook
     });
+
   } catch (error) {
     res.status(500).json({
       message: "Error deleting book",
@@ -332,6 +372,7 @@ app.put("/books/:id", verifyToken, verifyAdmin, async (req, res) => {
       message: "Book updated successfully!",
       updatedBook: updatedBook
     });
+
   } catch (error) {
     res.status(500).json({
       message: "Error updating book",
@@ -371,14 +412,14 @@ app.post("/login", async (req, res) => {
     );
 
     res.json({
-       message: "Login successful!",
-       token: token,
-       user: {
-         id: user._id,
-         name: user.name,
-         email: user.email,
-         role: user.role
-       }
+      message: "Login successful!",
+      token: token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
     });
 
   } catch (error) {
